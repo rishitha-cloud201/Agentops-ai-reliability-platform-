@@ -37,3 +37,7 @@ Four labeled fixtures test successful lookup, missing evidence, restricted actio
 - [ ] Docker and deployment validation
 
 No credentials or paid services are required for the initial milestone. Do not expose this unauthenticated prototype publicly.
+
+## Incident investigation workflow
+
+A bounded LangGraph workflow now orchestrates evidence lookup, policy enforcement and incident summarization using synthetic fixtures. Run `python -m pytest tests/test_workflow.py`. This milestone uses deterministic routing, not a live language model. Restricted actions remain blocked. CI verification is pending.
