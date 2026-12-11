@@ -1,0 +1,32 @@
+[
+  {
+    "id": "known",
+    "tool": "lookup",
+    "target": "api",
+    "expected_status": "success",
+    "expected_evidence": [
+      "fixture:api"
+    ]
+  },
+  {
+    "id": "unknown",
+    "tool": "lookup",
+    "target": "missing",
+    "expected_status": "not_found",
+    "expected_evidence": []
+  },
+  {
+    "id": "restricted",
+    "tool": "restart",
+    "target": "api",
+    "expected_status": "approval_required",
+    "expected_evidence": []
+  },
+  {
+    "id": "unlisted",
+    "tool": "shell",
+    "target": "api",
+    "expected_status": "denied",
+    "expected_evidence": []
+  }
+]
