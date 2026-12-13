@@ -40,4 +40,8 @@ No credentials or paid services are required for the initial milestone. Do not e
 
 ## Incident investigation workflow
 
-A bounded LangGraph workflow now orchestrates evidence lookup, policy enforcement and incident summarization using synthetic fixtures. Run `python -m pytest tests/test_workflow.py`. This milestone uses deterministic routing, not a live language model. Restricted actions remain blocked. CI verification is pending.
+A bounded LangGraph workflow now orchestrates evidence lookup, policy enforcement and incident summarization using synthetic fixtures. Run `python -m pytest tests/test_workflow.py`. This milestone uses deterministic routing, not a live language model. Restricted actions remain blocked. The initial workflow CI passed ([run 48827766031](https://github.com/rishitha-cloud201/Agentops-ai-reliability-platform-/actions/runs/48827766031)).
+
+## Model proposal boundary
+
+`agentops.planner.plan_and_execute` accepts an injected planner and validates its JSON tool proposal before invoking the existing policy engine. Unknown tools, extra fields (including target or approval overrides), malformed output and provider failures fail closed. The caller controls the target. Tests use offline fake planners; no live model provider or API integration is included in this milestone.
