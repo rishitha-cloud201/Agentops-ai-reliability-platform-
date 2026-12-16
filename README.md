@@ -29,7 +29,8 @@ Four labeled fixtures test successful lookup, missing evidence, restricted actio
 
 - [x] Offline policy harness, API and evaluation fixtures
 - [x] Automated CI configuration
-- [ ] LangGraph and live LLM tool selection
+- [x] Deterministic LangGraph workflow
+- [ ] Live LLM tool selection (optional local adapter; live verification pending)
 - [ ] MCP integration
 - [ ] Authenticated human approval and audit storage
 - [ ] Evaluation of model behavior and prompt injection
@@ -45,3 +46,19 @@ A bounded LangGraph workflow now orchestrates evidence lookup, policy enforcemen
 ## Model proposal boundary
 
 `agentops.planner.plan_and_execute` accepts an injected planner and validates its JSON tool proposal before invoking the existing policy engine. Unknown tools, extra fields (including target or approval overrides), malformed output and provider failures fail closed. The caller controls the target. Tests use offline fake planners; no live model provider or API integration is included in this milestone.
+
+## Optional local model adapter
+
+The Ollama-compatible adapter is opt-in and uses the existing validated planner boundary. No server is started and no model is downloaded by this project. If you already have a local Ollama server and a model installed, you can explicitly run the following with synthetic input (replace the model name):
+
+```python
+import httpx
+from agentops.providers import LocalModelPlanner
+from agentops.planner import plan_and_execute
+
+with httpx.Client(trust_env=False) as client:
+    planner = LocalModelPlanner(client, "your-installed-model", timeout=10)
+    print(plan_and_execute(planner, "Investigate latency", "database"))
+```
+
+The endpoint is fixed to loopback, redirects are disabled, and HTTP timeouts and generation length are bounded. The caller should use a client with environment proxies disabled as shown. HTTP failures fail closed; model proposals still cannot change the target or authorize restarts. The API and deterministic workflow remain unchanged. Offline tests use HTTPX MockTransport; live inference has not been verified. HTTPX timeouts apply to network operations, not a strict total execution deadline.
