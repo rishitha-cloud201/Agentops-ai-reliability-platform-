@@ -62,3 +62,7 @@ with httpx.Client(trust_env=False) as client:
 ```
 
 The endpoint is fixed to loopback, redirects are disabled, and HTTP timeouts and generation length are bounded. The caller should use a client with environment proxies disabled as shown. HTTP failures fail closed; model proposals still cannot change the target or authorize restarts. The API and deterministic workflow remain unchanged. Offline tests use HTTPX MockTransport; live inference has not been verified. HTTPX timeouts apply to network operations, not a strict total execution deadline.
+
+## Local read-only MCP interface
+
+Run `python -m agentops.mcp_server` as a subprocess from an MCP client using stdio transport. The server exposes only the `lookup` tool with a string `target` argument (for example, `api` or `database`). It delegates to the existing policy engine and returns synthetic evidence. No restart tool, network listener, credentials or external infrastructure access is provided. The existing API and planner do not yet consume MCP tools. Run `python -m pytest tests/test_mcp_server.py -q` to check registration and fixture behavior. End-to-end MCP client transport verification remains pending.
