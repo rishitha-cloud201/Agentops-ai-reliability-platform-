@@ -31,7 +31,8 @@ Four labeled fixtures test successful lookup, missing evidence, restricted actio
 - [x] Automated CI configuration
 - [x] Deterministic LangGraph workflow
 - [ ] Live LLM tool selection (optional local adapter; live verification pending)
-- [ ] MCP integration
+- [x] Local read-only MCP server and offline transport test
+- [ ] Integrate retrieved runbooks into planner
 - [ ] Authenticated human approval and audit storage
 - [ ] Evaluation of model behavior and prompt injection
 - [ ] React dashboard, PostgreSQL and OpenTelemetry
@@ -65,4 +66,8 @@ The endpoint is fixed to loopback, redirects are disabled, and HTTP timeouts and
 
 ## Local read-only MCP interface
 
-Run `python -m agentops.mcp_server` as a subprocess from an MCP client using stdio transport. The server exposes only the `lookup` tool with a string `target` argument (for example, `api` or `database`). It delegates to the existing policy engine and returns synthetic evidence. No restart tool, network listener, credentials or external infrastructure access is provided. The existing API and planner do not yet consume MCP tools. Run `python -m pytest tests/test_mcp_server.py -q` to check registration and fixture behavior. End-to-end MCP client transport verification remains pending.
+Run `python -m agentops.mcp_server` as a subprocess from an MCP client using stdio transport. The server exposes only the `lookup` tool with a string `target` argument (for example, `api` or `database`). It delegates to the existing policy engine and returns synthetic evidence. No restart tool, network listener, credentials or external infrastructure access is provided. The existing API and planner do not yet consume MCP tools. Run `python -m pytest tests/test_mcp_server.py -q` to check registration and fixture behavior. The offline stdio roundtrip test (`python -m pytest tests/test_mcp_stdio.py -q`) passed main-branch CI ([run 29](https://github.com/rishitha-cloud201/Agentops-ai-reliability-platform-/actions/runs/51802118397)).
+
+## Offline runbook retrieval
+
+`agentops.retrieval.retrieve(query, limit=2)` returns immutable synthetic runbooks with stable evidence IDs, ranked by distinct case-insensitive token overlap. Unmatched queries return no evidence. This is lexical retrieval, not semantic search or a complete RAG pipeline; it does not authorize actions or feed the planner yet. No embeddings, credentials or network services are required. Run `python -m pytest tests/test_retrieval.py -q`.
